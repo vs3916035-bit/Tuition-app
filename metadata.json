@@ -1,0 +1,6 @@
+{
+  "name": "विवेक कोचिंग",
+  "description": "विवेक कुमार सर का हिंदी कोचिंग ऐप — छात्र, उपस्थिति, फीस, टेस्ट अंक, सूचनाएं और अभिभावक पोर्टल।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

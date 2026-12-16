@@ -1,0 +1,169 @@
+{
+  "entities": {
+    "Student": {
+      "title": "Student",
+      "description": "A coaching student managed exclusively by the admin teacher.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Student full name (1-80 chars)." },
+        "joiningDate": { "type": "string", "description": "ISO date YYYY-MM-DD when student joined." },
+        "parentWhatsapp": { "type": "string", "description": "Optional parent WhatsApp number (0-20 chars)." },
+        "classTime": { "type": "string", "description": "Optional batch or class time label, e.g. 6-7 शाम (0-40 chars)." },
+        "activeInviteToken": { "type": "string", "description": "Currently active invite token or empty string." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["name", "joiningDate", "parentWhatsapp", "classTime", "activeInviteToken", "createdAt", "updatedAt"]
+    },
+    "Invite": {
+      "title": "Invite",
+      "description": "Private, high-entropy invite token document keyed by token string.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "description": "Referenced Student document ID." },
+        "studentName": { "type": "string", "description": "Denormalized student name." },
+        "batch": { "type": "string", "description": "Denormalized student classTime/batch." },
+        "active": { "type": "boolean", "description": "Whether the invite is active or cancelled." },
+        "claimedByUid": { "type": "string", "description": "Parent Firebase Auth UID that claimed this invite, or empty string." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["studentId", "studentName", "batch", "active", "claimedByUid", "createdAt", "updatedAt"]
+    },
+    "ParentLink": {
+      "title": "ParentLink",
+      "description": "Binding from an authenticated parent UID (document ID) to exactly one student.",
+      "type": "object",
+      "properties": {
+        "parentUid": { "type": "string", "description": "Matches document ID and parent Firebase Auth UID." },
+        "studentId": { "type": "string", "description": "Linked Student document ID." },
+        "studentName": { "type": "string", "description": "Denormalized student name." },
+        "batch": { "type": "string", "description": "Denormalized student classTime/batch for notice scoping." },
+        "inviteToken": { "type": "string", "description": "Invite token redeemed to establish this link." },
+        "active": { "type": "boolean", "description": "Whether link is currently active." },
+        "parentEmail": { "type": "string", "description": "Parent Google email (PII restricted to admin and self)." },
+        "parentName": { "type": "string", "description": "Parent display name." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["parentUid", "studentId", "studentName", "batch", "inviteToken", "active", "parentEmail", "parentName", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily attendance status for a single student keyed by studentId_YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "description": "Referenced Student document ID." },
+        "studentName": { "type": "string", "description": "Denormalized student name." },
+        "date": { "type": "string", "description": "ISO date YYYY-MM-DD." },
+        "monthKey": { "type": "string", "description": "ISO month YYYY-MM." },
+        "year": { "type": "integer", "description": "Four-digit year." },
+        "batch": { "type": "string", "description": "Batch/class time label." },
+        "status": { "type": "string", "enum": ["PRESENT", "ABSENT"], "description": "Attendance status." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["studentId", "studentName", "date", "monthKey", "year", "batch", "status", "createdAt", "updatedAt"]
+    },
+    "FeeRecord": {
+      "title": "FeeRecord",
+      "description": "Manually created fee entry for a student. Never auto-generated.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "description": "Referenced Student document ID." },
+        "studentName": { "type": "string", "description": "Denormalized student name." },
+        "amount": { "type": "integer", "description": "Fee amount in INR (1-1000000)." },
+        "paidAmount": { "type": "integer", "description": "Amount paid so far in INR (0..amount)." },
+        "monthKey": { "type": "string", "description": "Billing month YYYY-MM." },
+        "dueDate": { "type": "string", "description": "Due date YYYY-MM-DD." },
+        "sentToParent": { "type": "boolean", "description": "Visible to parent only after teacher sends it." },
+        "note": { "type": "string", "description": "Optional teacher note (0-200 chars)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["studentId", "studentName", "amount", "paidAmount", "monthKey", "dueDate", "sentToParent", "note", "createdAt", "updatedAt"]
+    },
+    "FeePayment": {
+      "title": "FeePayment",
+      "description": "Individual fee payment history record linked to a FeeRecord.",
+      "type": "object",
+      "properties": {
+        "feeId": { "type": "string", "description": "Referenced FeeRecord document ID." },
+        "studentId": { "type": "string", "description": "Referenced Student document ID." },
+        "amount": { "type": "integer", "description": "Payment amount in INR (1-1000000)." },
+        "paidDate": { "type": "string", "description": "Payment date YYYY-MM-DD." },
+        "method": { "type": "string", "description": "Payment mode, e.g. नकद or UPI." },
+        "note": { "type": "string", "description": "Optional note (0-120 chars)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["feeId", "studentId", "amount", "paidDate", "method", "note", "createdAt", "updatedAt"]
+    },
+    "TestScore": {
+      "title": "TestScore",
+      "description": "Test mark entry for one student.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "description": "Referenced Student document ID." },
+        "studentName": { "type": "string", "description": "Denormalized student name." },
+        "testName": { "type": "string", "description": "Name or subject of the test." },
+        "date": { "type": "string", "description": "Test date YYYY-MM-DD." },
+        "marks": { "type": "number", "description": "Marks obtained (0..totalMarks)." },
+        "totalMarks": { "type": "number", "description": "Maximum marks (>0..10000)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["studentId", "studentName", "testName", "date", "marks", "totalMarks", "createdAt", "updatedAt"]
+    },
+    "Notice": {
+      "title": "Notice",
+      "description": "Announcement posted by teacher for either one batch or one student.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Short notice heading (1-100 chars)." },
+        "message": { "type": "string", "description": "Notice body text (1-1000 chars)." },
+        "targetType": { "type": "string", "enum": ["BATCH", "STUDENT"], "description": "Audience scope." },
+        "targetBatch": { "type": "string", "description": "Batch label when targetType is BATCH, else empty string." },
+        "targetStudentId": { "type": "string", "description": "Student ID when targetType is STUDENT, else empty string." },
+        "targetStudentName": { "type": "string", "description": "Denormalized student name when targetType is STUDENT." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["title", "message", "targetType", "targetBatch", "targetStudentId", "targetStudentName", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Students collection managed by admin; readable only by admin and the linked parent."
+    },
+    "/invites/{token}": {
+      "schema": { "$ref": "#/entities/Invite" },
+      "description": "Private invite links keyed by high-entropy token."
+    },
+    "/parentLinks/{parentUid}": {
+      "schema": { "$ref": "#/entities/ParentLink" },
+      "description": "Mapping from parent Google UID to their single linked student."
+    },
+    "/attendance/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Daily attendance records keyed by studentId_YYYY-MM-DD."
+    },
+    "/fees/{feeId}": {
+      "schema": { "$ref": "#/entities/FeeRecord" },
+      "description": "Manually created fee records; parents see only sentToParent == true for their child."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/FeePayment" },
+      "description": "Fee payment history entries."
+    },
+    "/scores/{scoreId}": {
+      "schema": { "$ref": "#/entities/TestScore" },
+      "description": "Student test score entries."
+    },
+    "/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/Notice" },
+      "description": "Teacher notices targeted to a batch or a single student."
+    }
+  }
+}

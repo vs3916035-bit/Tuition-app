@@ -1,0 +1,43 @@
+<resources>
+    <string name="app_name">विवेक कोचिंग</string>
+    <string name="brand_name">विवेक कुमार</string>
+    <string name="brand_subtitle">कोचिंग क्लासेस</string>
+    <string name="teacher_name">विवेक कुमार सर</string>
+    <string name="portal_heading">शिक्षक और अभिभावक पोर्टल</string>
+    <string name="portal_description">शिक्षक अपने पंजीकृत Google खाते से लॉगिन करें। अभिभावक अपने Google खाते से लॉगिन करके शिक्षक का निजी निमंत्रण कोड डालें।</string>
+    <string name="sign_in_with_google">Google से लॉगिन करें</string>
+    <string name="sign_out">लॉगआउट</string>
+    <string name="sign_out_confirm_title">लॉगआउट करें?</string>
+    <string name="sign_out_confirm_body">क्या आप वाकई इस खाते से बाहर निकलना चाहते हैं?</string>
+    <string name="cancel">रद्द करें</string>
+    <string name="save">सहेजें</string>
+    <string name="delete">हटाएं</string>
+    <string name="confirm">हाँ, जारी रखें</string>
+    <string name="close">बंद करें</string>
+    <string name="retry">फिर से प्रयास करें</string>
+    <string name="pending_invite_banner">निमंत्रण लिंक मिला — जुड़ने के लिए पहले Google से लॉगिन करें</string>
+
+    <!-- Tabs -->
+    <string name="tab_students">छात्र</string>
+    <string name="tab_attendance">हाज़िरी</string>
+    <string name="tab_fees">फीस</string>
+    <string name="tab_scores">अंक</string>
+    <string name="tab_notices">सूचना</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_app_logo">विवेक कुमार कोचिंग लोगो</string>
+    <string name="cd_login_banner">कोचिंग बैनर चित्र</string>
+    <string name="cd_sign_out">लॉगआउट बटन</string>
+    <string name="cd_add_student">नया छात्र जोड़ें</string>
+    <string name="cd_edit_student">छात्र संपादित करें</string>
+    <string name="cd_delete_student">छात्र हटाएं</string>
+    <string name="cd_invite_link">निमंत्रण लिंक</string>
+    <string name="cd_prev_day">पिछला दिन</string>
+    <string name="cd_next_day">अगला दिन</string>
+    <string name="cd_prev_month">पिछला महीना</string>
+    <string name="cd_next_month">अगला महीना</string>
+    <string name="cd_pick_date">तारीख चुनें</string>
+    <string name="cd_delete_item">रिकॉर्ड हटाएं</string>
+    <string name="cd_copy_link">लिंक कॉपी करें</string>
+    <string name="cd_expand_student">विवरण खोलें या बंद करें</string>
+</resources>
